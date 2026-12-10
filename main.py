@@ -1,3 +1,4 @@
+import matplotlib.pyplot as plt
 import pandas as pd
 
 # Lire les deux fichiers avec pd.read_csv, code uai en texte
@@ -32,68 +33,100 @@ ips = ips[mask_ips_idf_2425]
 resultats_utiles = resultats[["uai", "secteur", "taux_men_total", "va_men_total"]]
 ips_utiles = ips[["uai", "ips_voie_gt"]]
 
-# print(resultats_utiles)
-print(resultats_utiles.shape)
-# print(ips_utiles)
-print(ips_utiles.shape)
-
 # Compter les valeurs manquantes de chaque colonne
 # ------
 # comptages des valeurs manquantes sur tab 'resultat'.
 nb_manquantes_uai_res = resultats_utiles["uai"].isna().sum()
 nb_manquantes_secteur_res = resultats_utiles["secteur"].isna().sum()
-# nb_manquantes_cdregion_res = resultats_utiles["code_region"].isna().sum()
 nb_manquantes_txmentotal = resultats_utiles["taux_men_total"].isna().sum()
 nb_manquantes_vamentotal = resultats_utiles["va_men_total"].isna().sum()
 
 print(
     nb_manquantes_uai_res,
     nb_manquantes_secteur_res,
-    # nb_manquantes_cdregion_res,
     nb_manquantes_txmentotal,
     nb_manquantes_vamentotal,
 )
 
 # comptages des valeurs manquantes sur tab 'ips'.
 nb_manquantes_uai_ips = ips_utiles["uai"].isna().sum()
-# nb_manquantes_secteur_ips = ips_utiles["secteur"].isna().sum()
-# nb_manquantes_cdregion_ips = ips_utiles["code_region"].isna().sum()
 nb_manquantes_voiegt_ips = ips_utiles["ips_voie_gt"].isna().sum()
 
 print(
     nb_manquantes_uai_ips,
-    # nb_manquantes_secteur_ips,
-    # nb_manquantes_cdregion_ips,
     nb_manquantes_voiegt_ips,
 )
 
 print("nb lycées avant jointure :", len(resultats_utiles))
+# print(resultats_utiles.shape)
 
 # Joindre les deux fichiers par le code UAI ; compter les lycées avant et après la jointure
 # ------
-resultats_ips_idf = pd.merge(resultats_utiles, ips_utiles, on="uai")
+lycees_ips_idf = pd.merge(resultats_utiles, ips_utiles, on="uai")
 
-print("nb lycées après jointure :", len(resultats_ips_idf))
-
-print(resultats_ips_idf)
+print("nb lycées après jointure :", len(lycees_ips_idf))
+# print(lycees_ips_idf.shape)
 
 # -----------------------
-# Calcul et Visualisation
+# Calcul des indicateurs
 # -----------------------
-# Par secteur :
 #
-#   nombre de lycées,
-nb_secteur = resultats_ips_idf.groupby("secteur").size()
-print("Nbre de lycées :", nb_secteur)
-#   Taux de mentions moyen,
-tx_men_moyen = "taux_men_total".mean()
-print("Taux de mention moyen :", tx_men_moyen)
+#  Nombre de lycées par secteur,
+nb_secteur = lycees_ips_idf.groupby("secteur").size()
+print("- Nbre de lycées par secteur : ", round(nb_secteur, 2))
 
-#   IPS moyen,
-#   valeur ajoutée moyenne
+#  Taux de mentions moyen par secteur
+tx_moy_par_secteur = lycees_ips_idf.groupby("secteur")["taux_men_total"].mean()
+print("- Taux de mention moyen par secteur : ", round(tx_moy_par_secteur, 2))
+
+#  IPS moyen par secteur
+ips_moy_par_secteur = lycees_ips_idf.groupby("secteur")["ips_voie_gt"].mean()
+print("- IPS moyen par secteur : ", round(ips_moy_par_secteur, 2))
+
+#  Valeur ajoutée moyenne par secteur
+va_moy_par_secteur = lycees_ips_idf.groupby("secteur")["va_men_total"].mean()
+print("- Valeur ajoutée moyenne par secteur : ", round(va_moy_par_secteur, 2))
+
+# Calucul de la corrélation entre l'IPS et le taux de mentions :
+correlation_ips_men = lycees_ips_idf["ips_voie_gt"].corr(
+    lycees_ips_idf["taux_men_total"]
+)
+print(
+    "- Corrélation entre l'IPS et le taux de mentions : ", round(correlation_ips_men, 2)
+)
+# -----------------------
+# Visualisation des indicateurs
+# -----------------------
 #
-#
-#
+# Nuage de points : IPS et taux de mentions, une couleur par secteur
+# ------
+# resultats = pd.read_csv("data/resultats-lycees-gt-rhone-2025.csv", dtype={"uai": str})
+# ips = pd.read_csv("data/ips-lycees-rhone.csv", dtype={"uai": str})
+
+# Une ligne par lycée : résultats et IPS
+lycees = resultats.merge(ips[["uai", "ips_voie_gt"]], on="uai")
+
+# Une couleur par secteur, la même dans les deux graphes
+couleurs = {"public": "tab:blue", "privé sous contrat": "tab:orange"}
+
+# 1. Nuage de points : une couleur par secteur
+for secteur in ["public", "privé sous contrat"]:
+    groupe = lycees[lycees["secteur"] == secteur]
+    plt.scatter(
+        groupe["ips_voie_gt"],
+        groupe["taux_men_total"],
+        label=secteur,
+        color=couleurs[secteur],
+    )
+
+plt.xlabel("IPS de la voie générale et technologique")
+plt.ylabel("Taux de mentions, en %")
+plt.title("IPS et taux de mentions des lycées")
+plt.legend()
+plt.savefig("figures/nuage-ips-mentions.png")
+plt.show()
+
+
 # ----------------------
 
 # Chaque niveau : le fichier a lire et la colonne de l'IPS
