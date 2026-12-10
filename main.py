@@ -97,11 +97,8 @@ print(
 # -----------------------
 # Visualisation des indicateurs
 # -----------------------
-#
-# Nuage de points : IPS et taux de mentions, une couleur par secteur
+# Visu Nuage de points : IPS et taux de mentions, une couleur par secteur
 # ------
-# resultats = pd.read_csv("data/resultats-lycees-gt-rhone-2025.csv", dtype={"uai": str})
-# ips = pd.read_csv("data/ips-lycees-rhone.csv", dtype={"uai": str})
 
 # Une ligne par lycée : résultats et IPS
 lycees = resultats.merge(ips[["uai", "ips_voie_gt"]], on="uai")
@@ -124,32 +121,29 @@ plt.ylabel("Taux de mentions, en %")
 plt.title("IPS et taux de mentions des lycées")
 plt.legend()
 plt.savefig("figures/nuage-ips-mentions.png")
-plt.show()
-
+# plt.show()
 
 # ----------------------
+# Visu Par tranche d'IPS : taux de mentions moyen de chaque secteur, avec l'effectif de chaque barre
+# ------
 
-# Chaque niveau : le fichier a lire et la colonne de l'IPS
-# niveaux = {
-#     "colleges": {"fichier": "data/ips-colleges-rhone.csv", "colonne": "ips"},
-#     "lycees": {"fichier": "data/ips-lycees-rhone.csv", "colonne": "ips_etab"},
-# }
+# 2. Taux de mentions moyen par tranche d'IPS et par secteur
+bornes = [0, 110, 125, 140, 200]
+noms = ["moins de 110", "110 à 125", "125 à 140", "plus de 140"]
+lycees["tranche"] = pd.cut(lycees["ips_voie_gt"], bins=bornes, labels=noms)
 
-# lignes = []
-# for niveau, infos in niveaux.items():
-#     table = pd.read_csv(infos["fichier"])
-#     ips = table[infos["colonne"]]
-#     ligne = {
-#         "niveau": niveau,
-#         "etablissements": len(table),
-#         "ips_moyen": round(ips.mean(), 1),
-#         "ips_median": round(ips.median(), 1),  # nouvelle ligne
-#         "ips_min": ips.min(),
-#         "ips_max": ips.max(),
-#     }
-#     lignes.append(ligne)
+moyennes = lycees.groupby(["tranche", "secteur"], observed=False)[
+    "taux_men_total"
+].mean()
+tableau = moyennes.unstack()
+print(tableau.round(1))
+print(lycees.groupby(["tranche", "secteur"], observed=False).size().unstack())
 
-# synthese = pd.DataFrame(lignes)
-# synthese.to_csv("synthese.csv", index=False)
-# print("Niveaux :", len(synthese))
-# print(synthese)
+tableau.plot(kind="bar", color=[couleurs[s] for s in tableau.columns])
+plt.xlabel("Tranche d'IPS")
+plt.ylabel("Taux de mentions moyen, en %")
+plt.title("Taux de mentions moyen par tranche d'IPS")
+plt.xticks(rotation=0)
+plt.savefig("figures/tranches-ips.png")
+# plt.show()
+# ------
