@@ -1,20 +1,47 @@
-## Projet IPS :
-    un script qui lit les fichiers de l'IPS (indice de positionnement social) des collèges et des lycées dans une boucle et écrit un CSV de synthèse.
+## Projet Brief 6 bis Les lycées d'une région : privés et publics :
+    La demande : dans une région données; les lycées privés font-ils mieux que les lycées publics ?
+    Refaire le chemin de l'exemple des lycées du Rhône sur une région choisie, du besoin à la phrase de restitution, et le rendre dans un dépôt GitHub.
 
-## Les donnees	les deux fichiers, ce que represente une ligne, la source (DEPP, data.education.gouv.fr), la licence (Licence Ouverte 2.0) :
-    ips-colleges-rhones.csv   : IPS des 173 collèges du Rhône, rentrée 2024-2025
-    ips-lycees-rhones.csv     : IPS des 115 lycées du Rhône, rentrée 2024-2025
+## Région choisie :
+   Ile De France
+    
+## Les données :
+    Jeu 1 :
+    fr-en-indicateurs-de-resultat-des-lycees-gt_v2.csv: un lycée, une session : secteur, taux de mentions, valeur ajoutée
 
-## Installer pandas puis lancer le script :
-    uv venv
-    uv pip install -r requirements.txt
+    Jeu 2 :
+    fr-en-ips-lycees-ap2023.csv : un lycée, une rentrée : IPS de la voie générale et technologique
+
+    Source des deux jeux : DEPP, data.education.gouv.fr, Licence Ouverte 2.0
+
+## Outils , Installation 
+    - Python
+    - Pandas
+    - Matplotlib
+    - Tabulate
+    - venv : (projet_lycees_region) PS C:\projets\projet_lycees_region>
+       
+## Le lancement :
     uv run python main.py
 
-## Lancer :
-    uv run python main.py
+## Résultats par secteur :
++--------------------+--------------------+------------------------------+-------------+--------------------------+
+| secteur            |   Nombre de lycées |   Taux de mentions moyen (%) |   IPS moyen |   Valeur ajoutée moyenne |
++====================+====================+==============================+=============+==========================+
+| privé sous contrat |                162 |                        80.34 |       142.3 |                     1.82 |
++--------------------+--------------------+------------------------------+-------------+--------------------------+
+| public             |                310 |                        51.8  |       113.8 |                    -2.67 |
++--------------------+--------------------+------------------------------+-------------+--------------------------+
 
-## Résultats :
-    Niveaux : 2
-     niveau  etablissements  ips_moyen  ips_median  ips_min  ips_max
-            0  colleges             173      110.8       110.5     69.1    154.1
-            1    lycees             115      112.1       114.7     69.6    153.3
+Corrélation entre l'IPS et le taux de mentions :  0.85
+
+## Les 2 graphiques :
+    - Nuage de points   : IPS et taux de mentions
+        ![figures](figures/nuage-ips-mentions.png)
+    
+    - Par tranche d'IPS : taux de mentions moyen de chaque secteur
+        ![figures](figures/tranches-ips.png)
+
+
+## Restitution :
+

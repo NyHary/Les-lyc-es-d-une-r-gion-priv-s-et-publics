@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import pandas as pd
+from tabulate import tabulate
 
 # Lire les deux fichiers avec pd.read_csv, code uai en texte
 
@@ -73,20 +74,34 @@ print("nb lycées après jointure :", len(lycees_ips_idf))
 #
 #  Nombre de lycées par secteur,
 nb_secteur = lycees_ips_idf.groupby("secteur").size()
-print("- Nbre de lycées par secteur : ", round(nb_secteur, 2))
 
 #  Taux de mentions moyen par secteur
 tx_moy_par_secteur = lycees_ips_idf.groupby("secteur")["taux_men_total"].mean()
-print("- Taux de mention moyen par secteur : ", round(tx_moy_par_secteur, 2))
 
 #  IPS moyen par secteur
 ips_moy_par_secteur = lycees_ips_idf.groupby("secteur")["ips_voie_gt"].mean()
-print("- IPS moyen par secteur : ", round(ips_moy_par_secteur, 2))
 
 #  Valeur ajoutée moyenne par secteur
 va_moy_par_secteur = lycees_ips_idf.groupby("secteur")["va_men_total"].mean()
-print("- Valeur ajoutée moyenne par secteur : ", round(va_moy_par_secteur, 2))
 
+# -----------------------------------
+# Afficher les Stats ci-dessus en mode TABULATE
+# -----------------------------------
+# Regrouper les résultats des calculs dans la DataFrame 'stats'
+stats = pd.DataFrame(
+    {
+        "Nombre de lycées": nb_secteur,
+        "Taux de mentions moyen (%)": tx_moy_par_secteur,
+        "IPS moyen": ips_moy_par_secteur,
+        "Valeur ajoutée moyenne": va_moy_par_secteur,
+    }
+)
+# Arrondir les résultats à deux décimales
+stats = stats.round(2)
+# Afficher le tableau stats avec Tabulate
+print(tabulate(stats, headers="keys", tablefmt="grid"))
+
+#
 # Calucul de la corrélation entre l'IPS et le taux de mentions :
 correlation_ips_men = lycees_ips_idf["ips_voie_gt"].corr(
     lycees_ips_idf["taux_men_total"]
@@ -94,12 +109,12 @@ correlation_ips_men = lycees_ips_idf["ips_voie_gt"].corr(
 print(
     "- Corrélation entre l'IPS et le taux de mentions : ", round(correlation_ips_men, 2)
 )
-# -----------------------
-# Visualisation des indicateurs
-# -----------------------
+# ------------------------------
+# Visualisation des stats : Nuage de points / Par barres
+# ------------------------------
+#
 # Visu Nuage de points : IPS et taux de mentions, une couleur par secteur
 # ------
-
 # Une ligne par lycée : résultats et IPS
 lycees = resultats.merge(ips[["uai", "ips_voie_gt"]], on="uai")
 
@@ -118,14 +133,13 @@ for secteur in ["public", "privé sous contrat"]:
 
 plt.xlabel("IPS de la voie générale et technologique")
 plt.ylabel("Taux de mentions, en %")
-plt.title("IPS et taux de mentions des lycées")
+plt.title("Région IDF - IPS et taux de mentions des lycées")
 plt.legend()
 plt.savefig("figures/nuage-ips-mentions.png")
 # plt.show()
-
-# ----------------------
+#
 # Visu Par tranche d'IPS : taux de mentions moyen de chaque secteur, avec l'effectif de chaque barre
-# ------
+# ----------------------
 
 # 2. Taux de mentions moyen par tranche d'IPS et par secteur
 bornes = [0, 110, 125, 140, 200]
@@ -142,7 +156,7 @@ print(lycees.groupby(["tranche", "secteur"], observed=False).size().unstack())
 tableau.plot(kind="bar", color=[couleurs[s] for s in tableau.columns])
 plt.xlabel("Tranche d'IPS")
 plt.ylabel("Taux de mentions moyen, en %")
-plt.title("Taux de mentions moyen par tranche d'IPS")
+plt.title("Région IDF - Taux de mentions moyen par tranche d'IPS")
 plt.xticks(rotation=0)
 plt.savefig("figures/tranches-ips.png")
 # plt.show()
