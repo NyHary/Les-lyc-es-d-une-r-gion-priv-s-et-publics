@@ -114,7 +114,7 @@ print(
 # ------------------------------
 #
 # Visu Nuage de points : IPS et taux de mentions, une couleur par secteur
-# ------
+# ---------------------
 # Une ligne par lycée : résultats et IPS
 lycees = resultats.merge(ips[["uai", "ips_voie_gt"]], on="uai")
 
@@ -137,7 +137,7 @@ plt.title("Région IDF - IPS et taux de mentions des lycées")
 plt.legend()
 plt.savefig("figures/nuage-ips-mentions.png")
 # plt.show()
-#
+# ----------------------
 # Visu Par tranche d'IPS : taux de mentions moyen de chaque secteur, avec l'effectif de chaque barre
 # ----------------------
 
