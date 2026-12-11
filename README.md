@@ -44,4 +44,25 @@ Corrélation entre l'IPS et le taux de mentions :  0.85
 
 
 ## Restitution :
+Ce que l'ensemble des résultats nous apprennent sur la région IDF:
 
+    Sur les 472 lycée d'Ile-de-France étudiés pour la session du Bac 2025 :
+
+    1/  Le profil social (IPS) joue un rôle important dans les résultats :
+        Les lycées accueillant des élèves socialement plus favorisés présentent généralement de meilleurs 
+        taux de mentions moyen (80,34 % pour le privé contre 51,80 % pour le public).
+        De plus, la corrélation de 0.85 entre l'IPS et le taux de mentions le confirme.
+        
+    
+    2/  Les lycées privés conservent un avantage dans les quatres tranches d'IPS :
+        Pour une tranche d'IPS similaire, le taux de mentions moyen du privé reste supérieur à celui du public.
+        Cet avantage se réduit dans les tranches d'IPS plus élévées pour lesquelles les effectifs
+        de lycées privés et publics sont  plus importants. 
+    
+    3/  La valeur ajoutée est moyenne est favorable au privé :
+            +1,82 point dans le privé contre -2,67 points dans le public.
+
+    Conclusion générale :
+        Dans cet échantillon, les lycées privés sous contrat présentent des résultats moyens supérieurs à 
+        ceux des lycées publics, y compris à IPS comparable.
+#
