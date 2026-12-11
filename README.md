@@ -59,7 +59,7 @@ Ce que l'ensemble des résultats nous apprennent sur la région IDF:
         Cet avantage se réduit dans les tranches d'IPS plus élévées pour lesquelles les effectifs
         de lycées privés et publics sont  plus importants. 
     
-    3/  La valeur ajoutée est moyenne est favorable au privé :
+    3/  La valeur ajoutée moyenne est favorable au privé :
             +1,82 point dans le privé contre -2,67 points dans le public.
 
     Conclusion générale :
